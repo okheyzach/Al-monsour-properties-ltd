@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-monsour properties ltd. — Property Portfolio, Tenant Records & Vacancy Manager</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
+        <!-- Brand Logo & Estate Agent Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-700 to-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="building-2" class="w-5 h-5 text-emerald-300"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">
+                  Al-monsour properties ltd.
+                </h1>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+                  Licensed Estate Agency
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Property Portfolio, Tenant Records &amp; Vacancy Adverts Portal</p>
+            </div>
+          </div>
+
+          <!-- Mobile Reset Button -->
+          <button onclick="openConfirmModal('reset')" title="Reset Sample Data" class="lg:hidden p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Mode Switcher & Primary CTA -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+          <!-- Three Main Views Switcher -->
+          <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200/80 w-full sm:w-auto overflow-x-auto">
+            <button id="tab-portfolio" onclick="switchView('portfolio')"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm whitespace-nowrap cursor-pointer">
+              <i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i>
+              <span>Portfolio</span>
+              <span id="nav-total-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+            </button>
+            <button id="tab-reminders" onclick="switchView('reminders')"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+              <i data-lucide="mail-warning" class="w-4 h-4 text-indigo-600"></i>
+              <span>Tenant Reminders</span>
+              <span id="nav-occupied-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span>
+            </button>
+            <button id="tab-adverts" onclick="switchView('adverts')"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+              <i data-lucide="megaphone" class="w-4 h-4 text-amber-500"></i>
+              <span>Vacancy Adverts</span>
+              <span id="nav-vacant-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+            </button>
+          </div>
+
+          <!-- Add Property CTA -->
+          <button onclick="openPropertyModal()"
+            class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Property</span>
+          </button>
+
+          <!-- Desktop Reset Data Button -->
+          <button onclick="openConfirmModal('reset')" title="Reset to Default Sample Portfolio"
+            class="hidden lg:flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-medium transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: AGENT PORTFOLIO DASHBOARD                                   -->
+    <!-- =================================================================== -->
+    <section id="view-portfolio" class="space-y-6">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Managed Properties -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Portfolio</p>
+            <h3 id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">0</h3>
+            <p id="kpi-landlords" class="text-xs text-slate-500 mt-1">Across 0 Landlords</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="building" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Occupied Units -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Occupied Units</p>
+            <h3 id="kpi-occupied" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0</h3>
+            <button onclick="switchView('reminders')" class="text-xs font-semibold text-indigo-700 hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer">
+              <span id="kpi-occupancy-rate">0% Occupancy • Manage Tenants</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Vacant Units (Needs Occupants) -->
+        <div class="bg-white rounded-2xl p-5 border border-amber-200/90 shadow-sm flex items-start justify-between relative overflow-hidden">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Empty / Needs Occupant</p>
+            <h3 id="kpi-vacant" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1.5">0</h3>
+            <button onclick="switchView('adverts')" class="text-xs font-semibold text-amber-700 hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer">
+              <span>View Active Adverts</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Annual Portfolio Value -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Annual Rent Value</p>
+            <h3 id="kpi-total-value" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">₦0</h3>
+            <p id="kpi-vacant-value" class="text-xs text-amber-700 font-medium mt-1">₦0 available in empty units</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search, Filters & Layout Switcher Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="portfolio-search" type="text" oninput="renderPortfolio()"
+              placeholder="Search by property title, landlord name, tenant, or area..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition" />
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Status Filter -->
+            <select id="portfolio-status-filter" onchange="renderPortfolio()"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="all">All Statuses</option>
+              <option value="occupied">Occupied Only</option>
+              <option value="vacant">Empty / Needs Occupant</option>
+            </select>
+
+            <!-- Area Filter -->
+            <select id="portfolio-area-filter" onchange="renderPortfolio()"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="all">All Areas / Locations</option>
+            </select>
+
+            <!-- Table vs Cards Toggle -->
+            <div class="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+              <button id="layout-btn-table" onclick="setPortfolioLayout('table')" title="Table View"
+                class="p-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer">
+                <i data-lucide="list" class="w-4 h-4"></i>
+              </button>
+              <button id="layout-btn-cards" onclick="setPortfolioLayout('cards')" title="Card View"
+                class="p-2 rounded-lg text-slate-500 hover:text-slate-900 transition cursor-pointer">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Area Vacancy Summary Strip -->
+        <div id="area-vacancy-strip" class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-500 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-500"></i>
+            Areas Needing Occupants:
+          </span>
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Portfolio Records: Table View -->
+      <div id="portfolio-table-container" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Property &amp; Location</th>
+                <th class="py-3.5 px-4">Landlord (Owner)</th>
+                <th class="py-3.5 px-4">Occupancy &amp; Tenant Record</th>
+                <th class="py-3.5 px-4">Rent (₦ / Yr)</th>
+                <th class="py-3.5 px-4 text-right">Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Portfolio Records: Cards View -->
+      <div id="portfolio-cards-container" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards injected dynamically -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="portfolio-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">No matching properties found</h3>
+        <p class="text-sm text-slate-500 mt-1">Try clearing your search filter or add a new property to your portfolio.</p>
+        <button onclick="clearPortfolioFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer">
+          Clear Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: TENANT RECORDS & OFFICIAL REMINDER LETTERS CHAPTER          -->
+    <!-- =================================================================== -->
+    <section id="view-reminders" class="hidden space-y-6">
+      <!-- Chapter Header Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-400/20 border border-indigo-300/30 text-indigo-200 text-xs font-bold uppercase tracking-wider">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            Admin Correspondence &amp; Tenant Directory
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2.5">
+            Tenant Records &amp; Reminder Letters
+          </h2>
+          <p class="text-slate-300 text-sm mt-1.5 max-w-2xl">
+            Monitor all active occupants managed by <strong class="text-white">Al-monsour properties ltd.</strong>, track lease expirations and rent payment status, and generate official reminder letters in one click.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 text-center min-w-[110px]">
+            <p class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Active Tenants</p>
+            <p id="rem-stat-total" class="text-2xl font-extrabold text-white mt-0.5">0</p>
+          </div>
+          <div class="bg-amber-500/20 border border-amber-400/30 rounded-2xl px-4 py-3 text-center min-w-[110px]">
+            <p class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">Due / Overdue</p>
+            <p id="rem-stat-attention" class="text-2xl font-extrabold text-amber-300 mt-0.5">0</p>
+          </div>
+          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-2xl px-4 py-3 text-center min-w-[110px]">
+            <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Letters Sent</p>
+            <p id="rem-stat-sent" class="text-2xl font-extrabold text-emerald-300 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace: Left = Occupants Directory & Sent Log | Right = Official Letter Composer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT COLUMN (7 cols): Tenant Records Table + Sent Reminders Log -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Occupant Filter Bar -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="tenant-search" type="text" oninput="renderTenantDirectory()"
+                placeholder="Search tenant name, phone, email, property, or landlord..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <select id="tenant-status-filter" onchange="renderTenantDirectory()"
+              class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <option value="all">All Rent Statuses</option>
+              <option value="Active">Active / Paid</option>
+              <option value="Due Soon">Rent Due Soon</option>
+              <option value="Overdue">Rent Overdue</option>
+            </select>
+          </div>
+
+          <!-- Occupants Table Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+                <span>Occupied Properties &amp; Tenant Directory</span>
+              </h3>
+              <span class="text-xs text-slate-500">Click a tenant to draft reminder</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Tenant &amp; Contact</th>
+                    <th class="py-3 px-4">Property &amp; Landlord</th>
+                    <th class="py-3 px-4">Lease &amp; Rent Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tenant-directory-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="tenant-empty-state" class="hidden p-10 text-center">
+              <p class="text-sm font-semibold text-slate-700">No occupied properties match your filter.</p>
+              <p class="text-xs text-slate-500 mt-1">Assign tenants to properties in the Portfolio tab to manage them here.</p>
+            </div>
+          </div>
+
+          <!-- Sent Reminder Letters Audit History -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
+                <span>Sent Reminder Letters Log</span>
+              </h3>
+              <button onclick="clearReminderLogs()" class="text-xs text-slate-500 hover:text-rose-600 font-medium transition cursor-pointer">
+                Clear Log
+              </button>
+            </div>
+            <div id="reminder-logs-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+              <!-- Sent logs injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5 cols): Official Al-monsour properties ltd. Letter Generator -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-24">
+          <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="file-signature" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-sm font-bold">Official Reminder Letter Composer</h3>
+            </div>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-emerald-300 font-semibold">
+              Editable Preview
+            </span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Step 1: Choose Tenant & Template -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Occupant *</label>
+                <select id="letter-tenant-select" onchange="generateReminderLetter()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Reminder Letter Type *</label>
+                <select id="letter-template-select" onchange="generateReminderLetter()"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                  <option value="renewal">Rent Renewal / Upcoming Expiry</option>
+                  <option value="overdue">Overdue Rent Demand Notice</option>
+                  <option value="inspection">Routine Property Inspection Notice</option>
+                  <option value="general">General Estate / Maintenance Notice</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Official Letterhead Preview Card -->
+            <div class="rounded-xl border border-slate-300 bg-slate-50/70 p-4 space-y-3 shadow-inner">
+              <!-- Agency Letterhead -->
+              <div class="border-b-2 border-slate-800 pb-2.5 flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-sm font-extrabold text-slate-900 tracking-tight uppercase">Al-monsour properties ltd.</p>
+                  <p class="text-[10px] text-slate-600">Estate Surveyors, Valuers &amp; Property Managers • Lagos, Nigeria</p>
+                </div>
+                <span id="letter-date-badge" class="text-[10px] font-semibold text-slate-500 shrink-0"></span>
+              </div>
+
+              <!-- Subject Line -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Letter Subject</label>
+                <input id="letter-subject" type="text"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              </div>
+
+              <!-- Editable Formal Letter Body -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Letter Content (Click to customize)</label>
+                <textarea id="letter-body" rows="11"
+                  class="w-full p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 leading-relaxed font-serif focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+              </div>
+            </div>
+
+            <!-- Delivery & Action Buttons -->
+            <div class="space-y-2 pt-1">
+              <button onclick="sendAndLogReminder('Official Dispatch')"
+                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Send &amp; Log Official Reminder</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="sendAndLogReminder('WhatsApp / SMS')"
+                  class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Copy for WhatsApp</span>
+                </button>
+                <button onclick="sendAndLogReminder('Email Dispatch')"
+                  class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-600"></i>
+                  <span>Open in Email App</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: PUBLIC VACANCY ADVERTS SHOWCASE (EMPTY APARTMENTS)          -->
+    <!-- =================================================================== -->
+    <!-- VIEW 2: PUBLIC VACANCY ADVERTS SHOWCASE (EMPTY APARTMENTS)          -->
+    <!-- =================================================================== -->
+    <section id="view-adverts" class="hidden space-y-6">
+      <!-- Hero Banner for Public Vacancy Adverts -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Live Vacancy Board • Updated Automatically
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">
+            Available Apartments Seeking Occupants
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">
+            Browse verified vacant apartments across high-demand neighborhoods. Every listing below is ready for immediate inspection and move-in—or copy ready-made advert flyers to share directly with prospective tenants.
+          </p>
+
+          <!-- Area Pills in Hero -->
+          <div id="adverts-hero-areas" class="flex flex-wrap items-center gap-2 mt-5">
+            <!-- Area filter buttons injected dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Adverts Filter Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="advert-search" type="text" oninput="renderAdverts()"
+              placeholder="Search available apartments, streets, amenities..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+
+          <select id="advert-area-filter" onchange="renderAdverts()"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="all">All Areas Needing Occupants</option>
+          </select>
+
+          <select id="advert-type-filter" onchange="renderAdverts()"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="all">All Property Types</option>
+            <option value="1-Bedroom">1-Bedroom / Mini Flat</option>
+            <option value="2-Bedroom">2-Bedroom</option>
+            <option value="3-Bedroom">3-Bedroom</option>
+            <option value="4-Bedroom">4-Bedroom / Duplex</option>
+          </select>
+
+          <select id="advert-sort" onchange="renderAdverts()"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="newest">Sort: Longest Vacant First</option>
+            <option value="price-asc">Rent: Low to High</option>
+            <option value="price-desc">Rent: High to Low</option>
+          </select>
+        </div>
+
+        <button onclick="copyAllVacantBroadcast()"
+          class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+          <i data-lucide="share-2" class="w-4 h-4 text-emerald-400"></i>
+          <span>Copy All Vacancies Broadcast</span>
+        </button>
+      </div>
+
+      <!-- Adverts Grid -->
+      <div id="adverts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Advert cards injected dynamically -->
+      </div>
+
+      <!-- No Empty Apartments State -->
+      <div id="adverts-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">100% Occupied — No Empty Apartments Match</h3>
+        <p class="text-sm text-slate-500 mt-1">All units matching your filter are currently occupied! Toggle a property to "Vacant" in the Agent Portfolio to automatically publish an advert here.</p>
+        <button onclick="switchView('portfolio')" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer">
+          Go to Agent Portfolio
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>Al-monsour properties ltd.</strong> — Real Estate Portfolio Management, Tenant Records &amp; Vacancy Adverts</p>
+      <p>All property, tenant, and correspondence records saved automatically.</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT PROPERTY MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="property-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="home" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="modal-title" class="text-base font-bold text-slate-900">Add New Property</h3>
+            <p class="text-xs text-slate-500">Record landlord details, occupancy status, and advert info</p>
+          </div>
+        </div>
+        <button onclick="closePropertyModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="property-form" onsubmit="savePropertyForm(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="prop-id" />
+
+        <!-- Section 1: Property Details -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">1. Property &amp; Location Details</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Property Title / Unit Name *</label>
+              <input id="prop-title" type="text" required placeholder="e.g., 3-Bedroom Luxury Serviced Flat (Flat 4B)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Neighborhood *</label>
+              <input id="prop-area" type="text" required list="area-suggestions" placeholder="e.g., Lekki Phase 1"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              <datalist id="area-suggestions">
+                <option value="Lekki Phase 1">
+                <option value="Victoria Island">
+                <option value="Ikeja GRA">
+                <option value="Yaba">
+                <option value="Surulere">
+                <option value="Ikoyi">
+                <option value="Magodo Phase 2">
+                <option value="Ajah">
+              </datalist>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Property Category *</label>
+              <select id="prop-type" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                <option value="1-Bedroom Mini Flat">1-Bedroom Mini Flat</option>
+                <option value="2-Bedroom Apartment">2-Bedroom Apartment</option>
+                <option value="3-Bedroom Flat" selected>3-Bedroom Flat</option>
+                <option value="4-Bedroom Terrace Duplex">4-Bedroom Terrace Duplex</option>
+                <option value="5-Bedroom Detached Duplex">5-Bedroom Detached Duplex</option>
+                <option value="Commercial / Office Space">Commercial / Office Space</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Street Address *</label>
+              <input id="prop-address" type="text" required placeholder="e.g., 14 Admiralty Way, Lekki Phase 1, Lagos"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Landlord Details -->
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">2. Landlord / Property Owner</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+          <!-- Conditional Fields: OCCUPIED (Full Tenant Records) -->
+          <div id="occupied-fields" class="mt-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-700"></i>
+                Occupant / Tenant Record (Used for Rent Tracking &amp; Reminder Letters)
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Tenant Full Name *</label>
+                <input id="prop-tenant" type="text" placeholder="e.g., Mr. Chinedu Okafor"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Tenant Phone Number *</label>
+                <input id="prop-tenant-phone" type="tel" placeholder="e.g., +234 803 111 2233"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Tenant Email Address</label>
+                <input id="prop-tenant-email" type="email" placeholder="e.g., chinedu.okafor@email.com"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Rent Payment Status</label>
+                <select id="prop-rent-status"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                  <option value="Active">Active (Paid Up)</option>
+                  <option value="Due Soon">Due Soon (Renewal Approaching)</option>
+                  <option value="Overdue">Overdue (Action Needed)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Move-In Date</label>
+                <input id="prop-move-in" type="date"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-900 mb-1">Lease Expiry Date *</label>
+                <input id="prop-lease-end" type="date"
+                  class="w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Conditional Fields: VACANT (ADVERT DETAILS) -->
+          <div id="vacant-fields" class="hidden mt-4 p-4 rounded-xl bg-amber-50/80 border border-amber-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-600"></i>
+                Public Advert Details (Shown on Vacancy Board)
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-amber-900 mb-1">Days Empty / Vacant</label>
+                <input id="prop-days-vacant" type="number" min="0" value="5"
+                  class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-amber-900 mb-1">Key Amenities (comma-separated)</label>
+                <input id="prop-amenities" type="text" placeholder="24/7 Power, POP Ceiling, Armed Security, Parking"
+                  class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-amber-900 mb-1">Advert Description</label>
+              <textarea id="prop-description" rows="2" placeholder="Highlight key selling points to attract occupants quickly..."
+                class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button type="button" onclick="closePropertyModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-sm font-semibold transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Save Property Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: BOOK INSPECTION / TENANT INQUIRY MODAL                       -->
+  <!-- ===================================================================== -->
+  <div id="inquiry-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Inspection Request</span>
+          <h3 id="inq-prop-title" class="text-base font-bold mt-0.5 line-clamp-1">Property Name</h3>
+        </div>
+        <button onclick="closeInquiryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitInquiryForm(event)" class="p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <p class="text-slate-500">Location: <strong id="inq-prop-area" class="text-slate-800"></strong></p>
+          <p class="text-slate-500">Annual Rent: <strong id="inq-prop-rent" class="text-emerald-700"></strong></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Prospective Tenant Name *</label>
+          <input id="inq-name" type="text" required placeholder="Enter your full name"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp Number *</label>
+          <input id="inq-phone" type="tel" required placeholder="e.g., 0801 234 5678"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Inspection Date</label>
+          <input id="inq-date" type="date" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeInquiryModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+            Confirm Inspection Booking
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION MODAL (No native alert/confirm)          -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Are you sure you want to proceed?</p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-action-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'almonsour_properties_portfolio_v2';
+    const REMINDERS_LOG_KEY = 'almonsour_reminder_logs_v1';
+
+    // Realistic Sample Properties across Lagos Neighborhoods managed by Al-monsour properties ltd.
+    const DEFAULT_PROPERTIES = [
+      {
+        id: 'prop-101',
+        title: '3-Bedroom Luxury Serviced Flat (Wing B)',
+        area: 'Lekki Phase 1',
+        address: '18 Admiralty Way, Lekki Phase 1, Lagos',
+        type: '3-Bedroom Flat',
+        landlord: 'Chief Adewale Ogunleye',
+        landlordPhone: '+234 803 412 8890',
+        rent: 5500000,
+        status: 'vacant',
+        tenant: '',
+        tenantPhone: '',
+        tenantEmail: '',
+        moveInDate: '',
+        leaseEnd: '',
+        rentStatus: 'Active',
+        daysVacant: 12,
+        amenities: ['24/7 Power', 'Swimming Pool', 'Armed Security', 'Fitted Kitchen'],
+        description: 'Spacious newly renovated 3-bedroom apartment with all rooms en-suite, dedicated BQ, and serene waterfront estate security.'
+      },
+      {
+        id: 'prop-102',
+        title: '4-Bedroom Semi-Detached Duplex + BQ',
+        area: 'Ikeja GRA',
+        address: '7 Isaac John Street, Ikeja GRA, Lagos',
+        type: '4-Bedroom Terrace Duplex',
+        landlord: 'Alhaji Musa Danjuma',
+        landlordPhone: '+234 802 339 1120',
+        rent: 7000000,
+        status: 'occupied',
+        tenant: 'Dr. Mrs. Funke Akindele-Bello',
+        tenantPhone: '+234 803 554 9012',
+        tenantEmail: 'funke.bello@medcareng.com',
+        moveInDate: '2026-01-15',
+        leaseEnd: '2027-01-14',
+        rentStatus: 'Due Soon',
+        daysVacant: 0,
+        amenities: ['Solar Inverter', 'Car Port (3 Cars)', 'Gated Close'],
+        description: 'Executive family duplex in quiet tree-lined close in Ikeja GRA.'
+      },
+      {
+        id: 'prop-103',
+        title: '2-Bedroom Modern Smart Apartment',
+        area: 'Yaba',
+        address: '42 Herbert Macaulay Way, Alagomeji, Yaba',
+        type: '2-Bedroom Apartment',
+        landlord: 'Mrs. Ngozi Eze-Nwosu',
+        landlordPhone: '+234 809 774 5501',
+        rent: 2400000,
+        status: 'vacant',
+        tenant: '',
+        tenantPhone: '',
+        tenantEmail: '',
+        moveInDate: '',
+        leaseEnd: '',
+        rentStatus: 'Active',
+        daysVacant: 6,
+        amenities: ['Prepaid Meter', 'POP Ceiling', 'CCTV', 'Close to Third Mainland'],
+        description: 'Ideal for tech professionals & young couples. 5 minutes to Third Mainland Bridge with modern kitchen cabinetry and ample parking.'
+      },
+      {
+        id: 'prop-104',
+        title: '3-Bedroom Executive Apartment (2nd Floor)',
+        area: 'Victoria Island',
+        address: '104 Adeola Odeku Street, Victoria Island, Lagos',
+        type: '3-Bedroom Flat',
+        landlord: 'Barr. Tunde Bakare-Williams',
+        landlordPhone: '+234 805 600 9921',
+        rent: 8500000,
+        status: 'occupied',
+        tenant: 'Meridian Logistics Nigeria Ltd (Rep: Mr. Kola Adeyemi)',
+        tenantPhone: '+234 802 998 3310',
+        tenantEmail: 'k.adeyemi@meridianlogistics.ng',
+        moveInDate: '2025-11-01',
+        leaseEnd: '2026-10-31',
+        rentStatus: 'Overdue',
+        daysVacant: 0,
+        amenities: ['Elevator', '24/7 Power', 'Gym', 'Concierge'],
+        description: 'Corporate-grade apartment in the heart of Victoria Island commercial hub.'
+      },
+      {
+        id: 'prop-105',
+        title: '1-Bedroom Executive Mini Flat (Newly Built)',
+        area: 'Lekki Phase 1',
+        address: 'Plot 9 Fola Osibo Street, Lekki Phase 1',
+        type: '1-Bedroom Mini Flat',
+        landlord: 'Engr. Babatunde Fashola-Cole',
+        landlordPhone: '+234 706 882 3419',
+        rent: 2800000,
+        status: 'vacant',
+        tenant: '',
+        tenantPhone: '',
+        tenantEmail: '',
+        moveInDate: '',
+        leaseEnd: '',
+        rentStatus: 'Active',
+        daysVacant: 19,
+        amenities: ['24/7 Light', 'Treated Water', 'Fitted Wardrobes', '24hr Security'],
+        description: 'Sharp, freshly finished 1-bedroom mini flat with guest toilet, open-plan kitchen, and zero flooding issues.'
+      },
+      {
+        id: 'prop-106',
+        title: '3-Bedroom Block of Flats (Ground Floor)',
+        area: 'Surulere',
+        address: '25 Bode Thomas Street, Surulere, Lagos',
+        type: '3-Bedroom Flat',
+        landlord: 'Pa Emmanuel Olatunji',
+        landlordPhone: '+234 803 210 4478',
+        rent: 2200000,
+        status: 'vacant',
+        tenant: '',
+        tenantPhone: '',
+        tenantEmail: '',
+        moveInDate: '',
+        leaseEnd: '',
+        rentStatus: 'Active',
+        daysVacant: 4,
+        amenities: ['Spacious Compound', 'Dedicated Meter', 'Constant Water'],
+        description: 'Well-maintained family 3-bedroom flat right off Bode Thomas with easy access to shops, schools, and major transit routes.'
+      },
+      {
+        id: 'prop-107',
+        title: '2-Bedroom Serviced Flat (Flat 2A)',
+        area: 'Yaba',
+        address: '15 Commercial Avenue, Sabo, Yaba',
+        type: '2-Bedroom Apartment',
+        landlord: 'Mrs. Ngozi Eze-Nwosu',
+        landlordPhone: '+234 809 774 5501',
+        rent: 2200000,
+        status: 'occupied',
+        tenant: 'Mr. Seun Kuti-Mensah',
+        tenantPhone: '+234 812 440 7781',
+        tenantEmail: 'seun.kmensah@gmail.com',
+        moveInDate: '2026-06-01',
+        leaseEnd: '2027-05-31',
+        rentStatus: 'Active',
+        daysVacant: 0,
+        amenities: ['Prepaid Meter', 'Security Guard', 'Paved Compound'],
+        description: 'Clean and central 2-bedroom apartment in Sabo Yaba.'
+      },
+      {
+        id: 'prop-108',
+        title: '4-Bedroom Terrace Duplex + Pool Access',
+        area: 'Ikoyi',
+        address: '12 Bourdillon Road Extension, Ikoyi, Lagos',
+        type: '4-Bedroom Terrace Duplex',
+        landlord: 'Senator (Mrs.) Grace Chikezie',
+        landlordPhone: '+234 801 900 4412',
+        rent: 14000000,
+        status: 'occupied',
+        tenant: 'Mr. Jean-Luc Moreau',
+        tenantPhone: '+234 908 112 6640',
+        tenantEmail: 'jl.moreau@diplomat-ng.org',
+        moveInDate: '2026-09-01',
+        leaseEnd: '2027-08-31',
+        rentStatus: 'Active',
+        daysVacant: 0,
+        amenities: ['Private Jetty Access', '24/7 Power', 'Gym & Pool'],
+        description: 'Ultra-luxury waterfront terrace duplex in prime Ikoyi.'
+      }
+    ];
+
+    const DEFAULT_REMINDER_LOGS = [
+      {
+        id: 'log-1',
+        tenant: 'Dr. Mrs. Funke Akindele-Bello',
+        property: '4-Bedroom Semi-Detached Duplex + BQ (Ikeja GRA)',
+        type: 'Rent Renewal / Upcoming Expiry',
+        channel: 'Official Dispatch',
+        date: '2026-12-05 10:30 AM'
+      },
+      {
+        id: 'log-2',
+        tenant: 'Meridian Logistics Nigeria Ltd',
+        property: '3-Bedroom Executive Apartment (Victoria Island)',
+        type: 'Overdue Rent Demand Notice',
+        channel: 'Email Dispatch',
+        date: '2026-12-07 02:15 PM'
+      }
+    ];
+
+    // App State
+    let properties = [];
+    let reminderLogs = [];
+    let currentView = 'portfolio'; // 'portfolio' | 'reminders' | 'adverts'
+    let portfolioLayout = 'table'; // 'table' | 'cards'
+    let activeInquiryPropertyId = null;
+
+    // Initialize App
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          properties = JSON.parse(saved);
+        } catch (e) {
+          properties = [...DEFAULT_PROPERTIES];
+        }
+      } else {
+        properties = [...DEFAULT_PROPERTIES];
+        saveToStorage();
+      }
+
+      const savedLogs = localStorage.getItem(REMINDERS_LOG_KEY);
+      if (savedLogs) {
+        try {
+          reminderLogs = JSON.parse(savedLogs);
+        } catch (e) {
+          reminderLogs = [...DEFAULT_REMINDER_LOGS];
+        }
+      } else {
+        reminderLogs = [...DEFAULT_REMINDER_LOGS];
+        saveLogsToStorage();
+      }
+
+      refreshAll();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(properties));
+    }
+
+    function saveLogsToStorage() {
+      localStorage.setItem(REMINDERS_LOG_KEY, JSON.stringify(reminderLogs));
+    }
+
+    // App State
+    let properties = [];
+    let reminderLogs = [];
+    let currentView = 'portfolio'; // 'portfolio' | 'reminders' | 'adverts'
+    let portfolioLayout = 'table'; // 'table' | 'cards'
+    let activeInquiryPropertyId = null;
+
+    // Initialize App
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          properties = JSON.parse(saved);
+        } catch (e) {
+          properties = [...DEFAULT_PROPERTIES];
+        }
+      } else {
+        properties = [...DEFAULT_PROPERTIES];
+        saveToStorage();
+      }
+
+      const savedLogs = localStorage.getItem(REMINDERS_LOG_KEY);
+      if (savedLogs) {
+        try {
+          reminderLogs = JSON.parse(savedLogs);
+        } catch (e) {
+          reminderLogs = [...DEFAULT_REMINDER_LOGS];
+        }
+      } else {
+        reminderLogs = [...DEFAULT_REMINDER_LOGS];
+        saveLogsToStorage();
+      }
+
+      refreshAll();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(properties));
+    }
+
+    // Format Naira Currency
+    function formatNaira(amount) {
+      return '₦' + Number(amount || 0).toLocaleString('en-NG');
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Toast Notification Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 text-white border-emerald-500/40' : 'bg-amber-600 text-white border-amber-400';
+      const iconName = type === 'success' ? 'check-circle-2' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Copy to Clipboard Helper (iFrame safe)
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+    // Switch Between Agent Portfolio, Tenant Reminders & Public Vacancy Adverts
+    function switchView(view) {
+      currentView = view;
+      const portfolioSec = document.getElementById('view-portfolio');
+      const remindersSec = document.getElementById('view-reminders');
+      const advertsSec = document.getElementById('view-adverts');
+
+      const tabPortfolio = document.getElementById('tab-portfolio');
+      const tabReminders = document.getElementById('tab-reminders');
+      const tabAdverts = document.getElementById('tab-adverts');
+
+      const activeClass = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm whitespace-nowrap cursor-pointer';
+      const inactiveClass = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer';
+
+      portfolioSec.classList.add('hidden');
+      remindersSec.classList.add('hidden');
+      advertsSec.classList.add('hidden');
+
+      tabPortfolio.className = inactiveClass;
+      tabReminders.className = inactiveClass;
+      tabAdverts.className = inactiveClass;
+
+      if (view === 'portfolio') {
+        portfolioSec.classList.remove('hidden');
+        tabPortfolio.className = activeClass;
+        renderPortfolio();
+      } else if (view === 'reminders') {
+        remindersSec.classList.remove('hidden');
+        tabReminders.className = activeClass;
+        renderRemindersChapter();
+      } else {
+        advertsSec.classList.remove('hidden');
+        tabAdverts.className = activeClass;
+        renderAdverts();
+      }
+      lucide.createIcons();
+    }
+
+    // Set Portfolio Layout (Table vs Cards)
+    function setPortfolioLayout(layout) {
+      portfolioLayout = layout;
+      const btnTable = document.getElementById('layout-btn-table');
+      const btnCards = document.getElementById('layout-btn-cards');
+
+      if (layout === 'table') {
+        btnTable.className = 'p-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
+        btnCards.className = 'p-2 rounded-lg text-slate-500 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        btnCards.className = 'p-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
+        btnTable.className = 'p-2 rounded-lg text-slate-500 hover:text-slate-900 transition cursor-pointer';
+      }
+      renderPortfolio();
+    // Refresh KPIs, Area Dropdowns, Portfolio, Reminders & Adverts
+    function refreshAll() {
+      updateKPIsAndAreas();
+      renderPortfolio();
+      renderRemindersChapter();
+      renderAdverts();
+      lucide.createIcons();
+    }
+
+    function updateKPIsAndAreas() {
+      const total = properties.length;
+      const occupiedList = properties.filter(p => p.status === 'occupied');
+      const vacantList = properties.filter(p => p.status === 'vacant');
+      const uniqueLandlords = new Set(properties.map(p => p.landlord.trim().toLowerCase())).size;
+
+      const occupancyRate = total > 0 ? Math.round((occupiedList.length / total) * 100) : 0;
+      const totalValue = properties.reduce((sum, p) => sum + Number(p.rent || 0), 0);
+      const vacantValue = vacantList.reduce((sum, p) => sum + Number(p.rent || 0), 0);
+
+      // Update Header Badges & KPI Cards
+      document.getElementById('nav-total-badge').textContent = total;
+      document.getElementById('nav-occupied-badge').textContent = occupiedList.length;
+      document.getElementById('nav-vacant-badge').textContent = vacantList.length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-landlords').textContent = `Across ${uniqueLandlords} Landlord${uniqueLandlords === 1 ? '' : 's'}`;
+      document.getElementById('kpi-occupied').textContent = occupiedList.length;
+      document.getElementById('kpi-occupancy-rate').textContent = `${occupancyRate}% Occupancy • Manage Tenants`;
+      document.getElementById('kpi-vacant').textContent = vacantList.length;
+      document.getElementById('kpi-total-value').textContent = formatNaira(totalValue);
+      document.getElementById('kpi-vacant-value').textContent = `${formatNaira(vacantValue)} in empty units`;
+
+      // Populate Area Filters
+      const allAreas = [...new Set(properties.map(p => p.area.trim()))].sort();
+      const portfolioAreaSelect = document.getElementById('portfolio-area-filter');
+      const currentPortArea = portfolioAreaSelect.value;
+      portfolioAreaSelect.innerHTML = `<option value="all">All Areas (${allAreas.length})</option>` +
+        allAreas.map(area => `<option value="${escapeHtml(area)}">${escapeHtml(area)}</option>`).join('');
+      if (allAreas.includes(currentPortArea)) portfolioAreaSelect.value = currentPortArea;
+
+      // Areas with Vacant Units
+      const vacantByArea = {};
+      vacantList.forEach(p => {
+        const a = p.area.trim();
+        vacantByArea[a] = (vacantByArea[a] || 0) + 1;
+      });
+      const vacantAreas = Object.keys(vacantByArea).sort();
+
+      // Update Portfolio Quick Area Vacancy Strip
+      const strip = document.getElementById('area-vacancy-strip');
+      if (vacantAreas.length === 0) {
+        strip.innerHTML = `
+          <span class="font-semibold text-emerald-700 flex items-center gap-1">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+            All neighborhoods are currently 100% occupied!
+          </span>`;
+      } else {
+        strip.innerHTML = `
+          <span class="font-semibold text-slate-500 flex items-center gap-1 mr-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-500"></i>
+            Areas Needing Occupants:
+          </span>
+          ${vacantAreas.map(area => `
+            <button onclick="filterAdvertsByArea('${escapeHtml(area)}')"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition cursor-pointer">
+              <span>${escapeHtml(area)}</span>
+              <span class="px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">${vacantByArea[area]} empty</span>
+            </button>
+          `).join('')}
+        `;
+      }
+
+      // Update Adverts Area Select & Hero Pills
+      const advertAreaSelect = document.getElementById('advert-area-filter');
+      const currentAdvArea = advertAreaSelect.value;
+      advertAreaSelect.innerHTML = `<option value="all">All Areas Needing Occupants (${vacantList.length})</option>` +
+        vacantAreas.map(area => `<option value="${escapeHtml(area)}">${escapeHtml(area)} (${vacantByArea[area]} available)</option>`).join('');
+      if (vacantAreas.includes(currentAdvArea)) advertAreaSelect.value = currentAdvArea;
+
+      const heroAreas = document.getElementById('adverts-hero-areas');
+      heroAreas.innerHTML = `
+        <button onclick="setAdvertAreaFilter('all')"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${advertAreaSelect.value === 'all' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white/10 hover:bg-white/20 text-white'}">
+          All Areas (${vacantList.length})
+        </button>
+        ${vacantAreas.map(area => `
+          <button onclick="setAdvertAreaFilter('${escapeHtml(area)}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${advertAreaSelect.value === area ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white/10 hover:bg-white/20 text-white'}">
+            ${escapeHtml(area)} • ${vacantByArea[area]} Empty
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function filterAdvertsByArea(area) {
+      switchView('adverts');
+      setAdvertAreaFilter(area);
+    }
+
+    function setAdvertAreaFilter(area) {
+      document.getElementById('advert-area-filter').value = area;
+      updateKPIsAndAreas();
+      renderAdverts();
+    }
+
+    // Render Agent Portfolio (Table & Card Modes)
+    function renderPortfolio() {
+      const search = document.getElementById('portfolio-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('portfolio-status-filter').value;
+      const areaFilter = document.getElementById('portfolio-area-filter').value;
+
+      const filtered = properties.filter(p => {
+        const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
+        const matchesArea = areaFilter === 'all' || p.area === areaFilter;
+        const matchesSearch = !search ||
+          p.title.toLowerCase().includes(search) ||
+          p.landlord.toLowerCase().includes(search) ||
+          p.area.toLowerCase().includes(search) ||
+          p.address.toLowerCase().includes(search) ||
+          (p.tenant && p.tenant.toLowerCase().includes(search));
+        return matchesStatus && matchesArea && matchesSearch;
+      });
+
+      const tableContainer = document.getElementById('portfolio-table-container');
+      const cardsContainer = document.getElementById('portfolio-cards-container');
+      const emptyState = document.getElementById('portfolio-empty-state');
+
+      if (filtered.length === 0) {
+        tableContainer.classList.add('hidden');
+        cardsContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      if (portfolioLayout === 'table') {
+        tableContainer.classList.remove('hidden');
+        cardsContainer.classList.add('hidden');
+        const tbody = document.getElementById('portfolio-table-body');
+        tbody.innerHTML = filtered.map(p => {
+          const isOccupied = p.status === 'occupied';
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <!-- Property & Area -->
+              <td class="py-4 px-4 align-top">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-xl ${isOccupied ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="${isOccupied ? 'home' : 'key'}" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <p class="font-bold text-slate-900 leading-snug">${escapeHtml(p.title)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">
+                        <i data-lucide="map-pin" class="w-3 h-3 text-slate-500"></i>
+                        ${escapeHtml(p.area)}
+                      </span>
+                      <span class="text-xs text-slate-500">${escapeHtml(p.type)}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(p.address)}</p>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Highlighted Landlord -->
+              <td class="py-4 px-4 align-top">
+                <div class="inline-flex flex-col bg-indigo-50/60 border border-indigo-100 rounded-xl px-3 py-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Landlord</span>
+                  <span class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5">${escapeHtml(p.landlord)}</span>
+              <!-- Occupancy & Tenant Record -->
+              <td class="py-4 px-4 align-top">
+                ${isOccupied ? `
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Occupied
+                      </span>
+                      ${renderRentStatusBadge(p.rentStatus)}
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800">Occupant: <strong>${escapeHtml(p.tenant || 'Active Tenant')}</strong></p>
+                    ${p.tenantPhone ? `<p class="text-[11px] text-slate-500 flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i> ${escapeHtml(p.tenantPhone)}</p>` : ''}
+                    ${p.leaseEnd ? `<p class="text-[11px] text-slate-500">Lease ends: ${escapeHtml(p.leaseEnd)}</p>` : ''}
+                    <button onclick="openReminderForProperty('${p.id}')" class="text-[11px] font-semibold text-indigo-700 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                      <i data-lucide="mail-warning" class="w-3 h-3"></i> Send Reminder Letter
+                    </button>
+                  </div>
+                ` : `
+                  <div class="space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                      Empty • Needs Occupant
+                    </span>
+                    <p class="text-xs text-amber-700 font-medium">Vacant for ${p.daysVacant || 1} day(s)</p>
+                    <button onclick="filterAdvertsByArea('${escapeHtml(p.area)}')" class="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer">
+                      <i data-lucide="megaphone" class="w-3 h-3"></i> Live on Advert Board
+                    </button>
+                  </div>
+                `}
+              </td>
+
+              <!-- Rent -->
+              <td class="py-4 px-4 align-top whitespace-nowrap">
+                <p class="font-extrabold text-slate-900">${formatNaira(p.rent)}</p>
+                <p class="text-[11px] text-slate-400">per annum</p>
+              </td>
+
+              <!-- Actions -->
+              <td class="py-4 px-4 align-top text-right whitespace-nowrap">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <button onclick="toggleOccupancyStatus('${p.id}')"
+                    title="${isOccupied ? 'Mark as Empty / Vacant to Advertise' : 'Mark as Occupied'}"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                      isOccupied
+                        ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                    }">
+                    ${isOccupied ? 'Set Vacant' : 'Set Occupied'}
+                  </button>
+                  <button onclick="openPropertyModal('${p.id}')" title="Edit Property"
+                    class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button onclick="openConfirmModal('delete', '${p.id}')" title="Delete Property"
+                    class="p-1.5 rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        tableContainer.classList.add('hidden');
+        cardsContainer.classList.remove('hidden');
+        cardsContainer.innerHTML = filtered.map(p => {
+          const isOccupied = p.status === 'occupied';
+          return `
+            <div class="bg-white rounded-2xl border ${isOccupied ? 'border-slate-200' : 'border-amber-300'} p-5 shadow-sm flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-emerald-600"></i>
+                    ${escapeHtml(p.area)}
+                  </span>
+                  ${isOccupied ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                      Occupied
+                    </span>
+                  ` : `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                      Empty • Advertised
+                    </span>
+                  `}
+                </div>
+
+                <div>
+                  <h4 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(p.title)}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.address)}</p>
+                </div>
+
+                <!-- Landlord Highlight Box -->
+                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Landlord / Owner</p>
+                  <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(p.landlord)}</p>
+                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(p.landlordPhone)}</p>
+                </div>
+
+                <!-- Status Detail -->
+                <div class="text-xs space-y-1">
+                  ${isOccupied
+                    ? `<p class="text-slate-600">Current Occupant: <strong class="text-slate-900">${escapeHtml(p.tenant || 'Active Tenant')}</strong></p>
+                       <div class="flex items-center justify-between">
+                         <span class="text-slate-500">${escapeHtml(p.tenantPhone || '')}</span>
+                         ${renderRentStatusBadge(p.rentStatus)}
+                       </div>`
+                    : `<p class="text-amber-800 font-medium">Empty for ${p.daysVacant || 1} day(s) — Actively seeking occupant</p>`
+                  }
+                </div>
+              </div>
+    // Helper: Rent Status Badge
+    function renderRentStatusBadge(status) {
+      const s = status || 'Active';
+      if (s === 'Overdue') {
+        return `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Overdue</span>`;
+      }
+      if (s === 'Due Soon') {
+        return `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Due Soon</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">Paid / Active</span>`;
+    }
+
+    // =========================================================================
+    // CHAPTER: TENANT RECORDS & OFFICIAL REMINDER LETTERS
+    // =========================================================================
+    function openReminderForProperty(propId) {
+      switchView('reminders');
+      const select = document.getElementById('letter-tenant-select');
+      if (select) {
+        select.value = propId;
+        const prop = properties.find(p => p.id === propId);
+        if (prop) {
+          const tmplSelect = document.getElementById('letter-template-select');
+          if (prop.rentStatus === 'Overdue') tmplSelect.value = 'overdue';
+          else if (prop.rentStatus === 'Due Soon') tmplSelect.value = 'renewal';
+          else tmplSelect.value = 'general';
+        }
+        generateReminderLetter();
+      }
+    }
+
+    function renderRemindersChapter() {
+      const occupiedProps = properties.filter(p => p.status === 'occupied');
+      const attentionCount = occupiedProps.filter(p => p.rentStatus === 'Due Soon' || p.rentStatus === 'Overdue').length;
+
+      document.getElementById('rem-stat-total').textContent = occupiedProps.length;
+      document.getElementById('rem-stat-attention').textContent = attentionCount;
+      document.getElementById('rem-stat-sent').textContent = reminderLogs.length;
+
+      // Populate Tenant Selector in Letter Composer
+      const select = document.getElementById('letter-tenant-select');
+      const prevVal = select.value;
+      if (occupiedProps.length === 0) {
+        select.innerHTML = `<option value="">No active tenants available</option>`;
+      } else {
+        select.innerHTML = occupiedProps.map(p =>
+          `<option value="${p.id}">${escapeHtml(p.tenant || 'Occupant')} — ${escapeHtml(p.area)}</option>`
+        ).join('');
+        if (occupiedProps.some(p => p.id === prevVal)) {
+          select.value = prevVal;
+        }
+      }
+
+      renderTenantDirectory();
+      renderReminderLogs();
+      generateReminderLetter();
+    }
+
+    function renderTenantDirectory() {
+      const search = (document.getElementById('tenant-search')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('tenant-status-filter')?.value || 'all';
+
+      const occupiedProps = properties.filter(p => p.status === 'occupied').filter(p => {
+        const rentStat = p.rentStatus || 'Active';
+        const matchesStatus = statusFilter === 'all' || rentStat === statusFilter;
+        const matchesSearch = !search ||
+          (p.tenant && p.tenant.toLowerCase().includes(search)) ||
+          (p.tenantPhone && p.tenantPhone.toLowerCase().includes(search)) ||
+          (p.tenantEmail && p.tenantEmail.toLowerCase().includes(search)) ||
+          p.title.toLowerCase().includes(search) ||
+          p.area.toLowerCase().includes(search) ||
+          p.landlord.toLowerCase().includes(search);
+        return matchesStatus && matchesSearch;
+      });
+
+      const tbody = document.getElementById('tenant-directory-body');
+      const emptyEl = document.getElementById('tenant-empty-state');
+
+      if (occupiedProps.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = occupiedProps.map(p => {
+        return `
+          <tr class="hover:bg-indigo-50/40 transition">
+            <td class="py-3.5 px-4 align-top">
+              <p class="font-bold text-slate-900">${escapeHtml(p.tenant || 'Unnamed Occupant')}</p>
+              <p class="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
+                <i data-lucide="phone" class="w-3 h-3 text-indigo-500"></i>
+                ${escapeHtml(p.tenantPhone || 'No phone on file')}
+              </p>
+              ${p.tenantEmail ? `
+                <p class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
+                  <i data-lucide="mail" class="w-3 h-3 text-slate-400"></i>
+                  ${escapeHtml(p.tenantEmail)}
+                </p>
+              ` : ''}
+            </td>
+
+            <td class="py-3.5 px-4 align-top">
+              <p class="font-semibold text-slate-800 text-xs">${escapeHtml(p.title)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.area)}</p>
+              <p class="text-[11px] text-indigo-700 font-medium mt-1">Landlord: ${escapeHtml(p.landlord)}</p>
+            </td>
+
+            <td class="py-3.5 px-4 align-top">
+              ${renderRentStatusBadge(p.rentStatus)}
+              <p class="text-xs font-bold text-slate-900 mt-1">${formatNaira(p.rent)}/yr</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Expiry: ${escapeHtml(p.leaseEnd || 'Not set')}</p>
+            </td>
+
+            <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+              <div class="inline-flex flex-col sm:flex-row gap-1.5">
+                <button onclick="openReminderForProperty('${p.id}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+                  Draft Letter
+                </button>
+                <button onclick="openPropertyModal('${p.id}')" title="Edit Tenant Info"
+                  class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function generateReminderLetter() {
+      const propId = document.getElementById('letter-tenant-select').value;
+      const template = document.getElementById('letter-template-select').value;
+      const todayStr = new Date().toLocaleDateString('en-NG', { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('letter-date-badge').textContent = todayStr;
+
+      const p = properties.find(item => item.id === propId);
+      const subjectInput = document.getElementById('letter-subject');
+      const bodyInput = document.getElementById('letter-body');
+
+      if (!p) {
+        subjectInput.value = 'No Occupant Selected';
+        bodyInput.value = 'Please assign an occupant to a property in the Portfolio tab first.';
+        return;
+      }
+
+      const tenantName = p.tenant || 'Valued Occupant';
+      const expiry = p.leaseEnd || 'the upcoming renewal date';
+      const rentFormatted = formatNaira(p.rent);
+
+      if (template === 'renewal') {
+        subjectInput.value = `NOTICE OF UPCOMING RENT RENEWAL — ${p.title.toUpperCase()}`;
+        bodyInput.value = `Dear ${tenantName},\n\n` +
+          `Warm compliments from Al-monsour properties ltd.\n\n` +
+          `This is a polite reminder on behalf of your Landlord (${p.landlord}) that your current tenancy at ${p.title}, located at ${p.address}, is scheduled to expire on ${expiry}.\n\n` +
+          `To ensure seamless continuity of your occupancy, kindly make arrangements for the renewal of your annual rent of ${rentFormatted} on or before the expiration date. Please contact our Property Management Desk once payment is initiated so we can issue your official receipt and updated tenancy agreement.\n\n` +
+          `Thank you for your continued cooperation.\n\n` +
+          `Yours faithfully,\n` +
+          `For: AL-MONSOUR PROPERTIES LTD.\n` +
+          `Property Management & Tenancy Administration`;
+      } else if (template === 'overdue') {
+        subjectInput.value = `URGENT REMINDER: OVERDUE RENT PAYMENT — ${p.title.toUpperCase()}`;
+        bodyInput.value = `Dear ${tenantName},\n\n` +
+          `Our records at Al-monsour properties ltd. indicate that your annual rent of ${rentFormatted} for ${p.title} (${p.address}) is currently overdue.\n\n` +
+          `On behalf of your Landlord, ${p.landlord}, we kindly request that you settle the outstanding balance within seven (7) working days of receiving this notice to avoid further statutory recovery steps.\n\n` +
+          `If you have already made this payment, please disregard this notice and forward your payment evidence to our office immediately for reconciliation.\n\n` +
+          `Yours faithfully,\n` +
+          `For: AL-MONSOUR PROPERTIES LTD.\n` +
+          `Credit Control & Estate Management`;
+      } else if (template === 'inspection') {
+        subjectInput.value = `NOTICE OF ROUTINE PROPERTY INSPECTION — ${p.area.toUpperCase()}`;
+        bodyInput.value = `Dear ${tenantName},\n\n` +
+          `Please be informed that officials of Al-monsour properties ltd., alongside representatives of your Landlord (${p.landlord}), will conduct a routine facility and maintenance inspection of ${p.title} at ${p.address}.\n\n` +
+          `This periodic inspection ensures all structural, plumbing, and electrical installations remain in optimal condition for your comfort.\n\n` +
+          `Kindly confirm a convenient time window within the next 48 hours by replying to this message or calling our office line.\n\n` +
+          `Warm regards,\n` +
+          `For: AL-MONSOUR PROPERTIES LTD.\n` +
+          `Facility & Property Inspection Unit`;
+      } else {
+        subjectInput.value = `OFFICIAL TENANCY NOTICE — ${p.title.toUpperCase()}`;
+        bodyInput.value = `Dear ${tenantName},\n\n` +
+          `We write to you from Al-monsour properties ltd., managing agents for ${p.title} located at ${p.address} (Landlord: ${p.landlord}).\n\n` +
+          `Kindly take note of our upcoming estate compliance and service charge update. Please reach out to our office desk at your earliest convenience for further details.\n\n` +
+          `Thank you for choosing Al-monsour properties ltd.\n\n` +
+          `Yours faithfully,\n` +
+          `For: AL-MONSOUR PROPERTIES LTD.`;
+      }
+    }
+
+    function sendAndLogReminder(channel) {
+      const propId = document.getElementById('letter-tenant-select').value;
+      const p = properties.find(item => item.id === propId);
+      if (!p) {
+        showToast('Please select an occupied property first.', 'warn');
+        return;
+      }
+
+      const templateSelect = document.getElementById('letter-template-select');
+      const templateLabel = templateSelect.options[templateSelect.selectedIndex].text;
+      const subject = document.getElementById('letter-subject').value.trim();
+      const body = document.getElementById('letter-body').value.trim();
+
+      const fullLetter = `AL-MONSOUR PROPERTIES LTD.\nSubject: ${subject}\n\n${body}`;
+
+      if (channel === 'WhatsApp / SMS') {
+        copyTextToClipboard(fullLetter, `Reminder letter copied to send to ${p.tenant} via WhatsApp/SMS!`);
+      } else if (channel === 'Email Dispatch') {
+        copyTextToClipboard(fullLetter, `Letter copied! Opening email client for ${p.tenant}...`);
+        const mailto = `mailto:${encodeURIComponent(p.tenantEmail || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.open(mailto, '_blank');
+      } else {
+        copyTextToClipboard(fullLetter, `Official reminder letter dispatched & logged for ${p.tenant}!`);
+      }
+
+      const nowStr = new Date().toLocaleString('en-NG', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      reminderLogs.unshift({
+        id: 'log-' + Date.now(),
+        tenant: p.tenant || 'Occupant',
+        property: `${p.title} (${p.area})`,
+        type: templateLabel,
+        channel: channel,
+        date: nowStr
+      });
+
+      saveLogsToStorage();
+      document.getElementById('rem-stat-sent').textContent = reminderLogs.length;
+      renderReminderLogs();
+    }
+
+    function clearReminderLogs() {
+      reminderLogs = [];
+      saveLogsToStorage();
+      document.getElementById('rem-stat-sent').textContent = 0;
+      renderReminderLogs();
+      showToast('Reminder correspondence log cleared.');
+    }
+
+    // Copy Formatted WhatsApp/Social Advert for a Single Empty Property
+    function copySingleAdvert(id) {
+      const p = properties.find(item => item.id === id);
+      if (!p) return;
+      const amenitiesText = (p.amenities && p.amenities.length) ? p.amenities.join(' • ') : '24/7 Security • Ample Parking';
+      const flyer = `🏡 *AL-MONSOUR PROPERTIES LTD. — TO LET IN ${p.area.toUpperCase()}!* 🏡\n\n` +
+        `✨ *${p.title}*\n` +
+        `📍 Location: ${p.address}\n` +
+        `💰 Rent: ${formatNaira(p.rent)} per annum\n` +
+        `✅ Features: ${amenitiesText}\n\n` +
+        `📝 ${p.description || 'Clean and ready for immediate move-in!'}\n\n` +
+        `📞 Call / WhatsApp Al-monsour properties ltd. today to book an immediate inspection!`;
+
+      copyTextToClipboard(flyer, `WhatsApp advert copied for ${p.area}!`);
+    }
+
+    // Copy All Vacant Properties Broadcast List
+    function copyAllVacantBroadcast() {
+      const vacantProps = properties.filter(p => p.status === 'vacant');
+      if (vacantProps.length === 0) {
+        showToast('No empty apartments available right now.', 'warn');
+        return;
+      }
+      let text = `📢 *AL-MONSOUR PROPERTIES LTD. — AVAILABLE APARTMENTS FOR RENT* 📢\n\n`;
+      vacantProps.forEach((p, i) => {
+        text += `${i + 1}. *${p.title}* (${p.area})\n` +
+                `   📍 ${p.address}\n` +
+                `   💰 ${formatNaira(p.rent)}/yr\n\n`;
+      });
+      text += `📲 Reply with the property number to schedule an inspection with Al-monsour properties ltd.!`;
+      copyTextToClipboard(text, `Broadcast copied (${vacantProps.length} vacant units)!`);
+    }
+
+    // Quick Toggle Occupancy Status (Prompts for tenant details if setting to Occupied)
+    function toggleOccupancyStatus(id) {
+      const idx = properties.findIndex(p => p.id === id);
+      if (idx === -1) return;
+
+      const prop = properties[idx];
+      if (prop.status === 'occupied') {
+        prop.status = 'vacant';
+        prop.daysVacant = 1;
+        if (!prop.description) {
+          prop.description = `Newly vacated ${prop.type.toLowerCase()} in ${prop.area}. Available for immediate inspection and occupancy.`;
+        }
+        saveToStorage();
+        refreshAll();
+        showToast(`"${prop.title}" marked EMPTY and published to Vacancy Adverts!`);
+      } else {
+        // Open Edit modal pre-set to Occupied so the agent can enter the new tenant's details
+        openPropertyModal(id);
+        document.getElementById('prop-status').value = 'occupied';
+        toggleFormStatusFields();
+        showToast('Enter the new occupant’s details and save to mark Occupied.', 'warn');
+      }
+    }
+
+    // Add / Edit Property Modal Controls
+    function openPropertyModal(id = null) {
+      const modal = document.getElementById('property-modal');
+      const form = document.getElementById('property-form');
+      form.reset();
+
+      if (id) {
+        const p = properties.find(item => item.id === id);
+        if (!p) return;
+        document.getElementById('modal-title').textContent = 'Edit Property & Tenant Record';
+        document.getElementById('prop-id').value = p.id;
+        document.getElementById('prop-title').value = p.title;
+        document.getElementById('prop-area').value = p.area;
+        document.getElementById('prop-type').value = p.type;
+        document.getElementById('prop-address').value = p.address;
+        document.getElementById('prop-landlord').value = p.landlord;
+        document.getElementById('prop-landlord-phone').value = p.landlordPhone;
+        document.getElementById('prop-rent').value = p.rent;
+        document.getElementById('prop-status').value = p.status;
+        document.getElementById('prop-tenant').value = p.tenant || '';
+        document.getElementById('prop-tenant-phone').value = p.tenantPhone || '';
+        document.getElementById('prop-tenant-email').value = p.tenantEmail || '';
+        document.getElementById('prop-rent-status').value = p.rentStatus || 'Active';
+        document.getElementById('prop-move-in').value = p.moveInDate || '';
+        document.getElementById('prop-lease-end').value = p.leaseEnd || '';
+        document.getElementById('prop-days-vacant').value = p.daysVacant || 1;
+        document.getElementById('prop-amenities').value = (p.amenities || []).join(', ');
+        document.getElementById('prop-description').value = p.description || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'Add Property to Al-monsour Portfolio';
+        document.getElementById('prop-id').value = '';
+        document.getElementById('prop-status').value = 'vacant';
+        document.getElementById('prop-rent-status').value = 'Active';
+        document.getElementById('prop-days-vacant').value = 1;
+      }
+
+      toggleFormStatusFields();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePropertyModal() {
+      document.getElementById('property-modal').classList.add('hidden');
+    }
+
+    function toggleFormStatusFields() {
+      const status = document.getElementById('prop-status').value;
+      const occFields = document.getElementById('occupied-fields');
+      const vacFields = document.getElementById('vacant-fields');
+
+      if (status === 'occupied') {
+        occFields.classList.remove('hidden');
+        vacFields.classList.add('hidden');
+      } else {
+        occFields.classList.add('hidden');
+        vacFields.classList.remove('hidden');
+      }
+    }
+
+    function savePropertyForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('prop-id').value;
+      const status = document.getElementById('prop-status').value;
+      const rawAmenities = document.getElementById('prop-amenities').value;
+      const amenitiesArr = rawAmenities
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const record = {
+        id: id || 'prop-' + Date.now(),
+        title: document.getElementById('prop-title').value.trim(),
+        area: document.getElementById('prop-area').value.trim(),
+        type: document.getElementById('prop-type').value,
+        address: document.getElementById('prop-address').value.trim(),
+        landlord: document.getElementById('prop-landlord').value.trim(),
+        landlordPhone: document.getElementById('prop-landlord-phone').value.trim(),
+        rent: Number(document.getElementById('prop-rent').value),
+        status: status,
+        tenant: status === 'occupied' ? (document.getElementById('prop-tenant').value.trim() || 'Active Tenant') : '',
+        tenantPhone: status === 'occupied' ? document.getElementById('prop-tenant-phone').value.trim() : '',
+        tenantEmail: status === 'occupied' ? document.getElementById('prop-tenant-email').value.trim() : '',
+        rentStatus: status === 'occupied' ? document.getElementById('prop-rent-status').value : 'Active',
+        moveInDate: status === 'occupied' ? document.getElementById('prop-move-in').value : '',
+        leaseEnd: status === 'occupied' ? document.getElementById('prop-lease-end').value : '',
+        daysVacant: status === 'vacant' ? Number(document.getElementById('prop-days-vacant').value || 1) : 0,
+        amenities: amenitiesArr.length ? amenitiesArr : ['24/7 Security', 'Prepaid Meter', 'Parking Space'],
+        description: document.getElementById('prop-description').value.trim()
+      };
+
+      if (id) {
+        const index = properties.findIndex(p => p.id === id);
+        if (index !== -1) properties[index] = record;
+        showToast('Property & tenant record updated successfully.');
+      } else {
+        properties.unshift(record);
+        showToast(status === 'vacant'
+          ? 'Property added & automatically published to Vacancy Adverts!'
+          : 'Occupied property & tenant record added to portfolio!');
+      }
+
+      saveToStorage();
+      closePropertyModal();
+      refreshAll();
+    }
+
+    // Book Inspection / Inquiry Modal
+    function openInquiryModal(id) {
+      const p = properties.find(item => item.id === id);
+      if (!p) return;
+      activeInquiryPropertyId = id;
+      document.getElementById('inq-prop-title').textContent = p.title;
+      document.getElementById('inq-prop-area').textContent = `${p.area} (${p.address})`;
+      document.getElementById('inq-prop-rent').textContent = `${formatNaira(p.rent)} / year`;
+      document.getElementById('inq-name').value = '';
+      document.getElementById('inq-phone').value = '';
+      document.getElementById('inq-date').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      document.getElementById('inquiry-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInquiryModal() {
+      document.getElementById('inquiry-modal').classList.add('hidden');
+      activeInquiryPropertyId = null;
+    }
+
+    function submitInquiryForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('inq-name').value.trim();
+      const date = document.getElementById('inq-date').value;
+      const p = properties.find(item => item.id === activeInquiryPropertyId);
+      closeInquiryModal();
+      showToast(`Inspection booked for ${name} on ${date}${p ? ' (' + p.area + ')' : ''}!`);
+    }
+
+    // Custom Confirmation Modal (Delete / Reset)
+    function openConfirmModal(action, propId = null) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const btn = document.getElementById('confirm-action-btn');
+
+      if (action === 'delete') {
+        const p = properties.find(item => item.id === propId);
+        titleEl.textContent = 'Delete Property Record?';
+        msgEl.textContent = `Are you sure you want to remove "${p ? p.title : 'this property'}" from your portfolio? This action cannot be undone.`;
+        btn.textContent = 'Delete Property';
+        btn.onclick = () => {
+          properties = properties.filter(item => item.id !== propId);
+          saveToStorage();
+          closeConfirmModal();
+          refreshAll();
+          showToast('Property removed from portfolio.');
+        };
+      } else if (action === 'reset') {
+        titleEl.textContent = 'Reset Demo Portfolio Data?';
+        msgEl.textContent = 'This will restore Al-monsour properties ltd.’s 8 sample properties, tenant records, and reminder logs.';
+        btn.textContent = 'Reset Sample Data';
+        btn.onclick = () => {
+          properties = [...DEFAULT_PROPERTIES];
+          reminderLogs = [...DEFAULT_REMINDER_LOGS];
+          saveToStorage();
+          saveLogsToStorage();
+          closeConfirmModal();
+          refreshAll();
+          showToast('Al-monsour properties ltd. sample data restored.');
+        };
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
